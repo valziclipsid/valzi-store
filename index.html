@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VALZI STORE — Produk Digital</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a2e;--panel2:#18233b;--line:#263450;--text:#edf2ff;--muted:#9aa8c3;--accent:#8b9cff;--green:#42d6a4}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#0b1020,#101a31 60%,#11162a);color:var(--text);font:15px/1.5 Inter,system-ui,Arial}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;background:var(--accent);color:#10152a;font-weight:700}
+button.secondary{background:#263450;color:var(--text);border:1px solid #344564}button.danger{background:#552d3a;color:#ffdce4}
+input,textarea,select{width:100%;padding:11px 12px;background:#0c1426;border:1px solid var(--line);border-radius:9px;color:var(--text);outline:none}textarea{min-height:85px;resize:vertical}
+header{position:sticky;top:0;z-index:5;background:#0b1020eF;border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+.wrap{max-width:1150px;margin:auto;padding:0 22px}.nav{height:68px;display:flex;align-items:center;justify-content:space-between;gap:15px}.brand{font-weight:900;letter-spacing:1.5px;font-size:18px}.brand span{color:var(--accent)}.navlinks{display:flex;gap:8px;flex-wrap:wrap}
+main{padding:35px 0 70px}.hero{padding:38px 0 30px;display:grid;grid-template-columns:1.5fr 1fr;gap:25px;align-items:center}.eyebrow{color:var(--green);font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:11px}
+h1{font-size:clamp(34px,6vw,60px);line-height:1.04;margin:12px 0}h2{font-size:25px;margin:0 0 8px}h3{margin:0 0 8px}.muted{color:var(--muted)}.hero-card,.panel,.product,.stat{background:linear-gradient(150deg,var(--panel),#111a2d);border:1px solid var(--line);border-radius:18px}
+.hero-card{padding:25px}.hero-card strong{font-size:38px;display:block}.section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:25px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.product{overflow:hidden}.product-art{height:145px;display:grid;place-items:center;background:radial-gradient(circle at 50% 20%,#3b4d83,#18233b 65%);font-size:43px}.product-body{padding:17px}.price{font-size:19px;font-weight:850;margin:12px 0}.tag{display:inline-block;font-size:11px;color:#b8c4ff;background:#28345a;border-radius:30px;padding:4px 9px}
+.panel{padding:20px;margin:15px 0}.admin-layout{display:grid;grid-template-columns:190px 1fr;gap:16px}.side{display:flex;flex-direction:column;gap:8px;align-self:start;position:sticky;top:85px}.side button{text-align:left;background:transparent;color:var(--muted);border:1px solid transparent}.side button.active{background:#202d4b;color:white;border-color:#35476c}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:12px;color:var(--muted);font-weight:700}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{padding:16px}.stat strong{font-size:25px;display:block}.table{width:100%;border-collapse:collapse}.table th,.table td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line);font-size:13px}.hide{display:none!important}
+footer{border-top:1px solid var(--line);padding:25px 0;color:var(--muted)}.notice{border:1px solid #5b4a2b;background:#302817;color:#f4d99a;padding:13px;border-radius:10px;font-size:13px}
+.cartbar{position:fixed;bottom:18px;right:18px;z-index:6;box-shadow:0 10px 35px #0008}.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.admin-layout{grid-template-columns:1fr}.side{position:static;flex-direction:row;overflow:auto}.side button{white-space:nowrap}.stats{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.field.full{grid-column:auto}.wrap{padding:0 15px}.nav{height:auto;min-height:65px;flex-wrap:wrap;padding:12px 0}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav"><div class="brand" id="brandName">VALZI <span>STORE</span></div><div class="navlinks"><button class="secondary" onclick="showPage('store')">Toko</button><button class="secondary hide" id="adminNav" onclick="showPage('admin')">Dashboard Admin</button><button onclick="openCart()">Keranjang <b id="cartCount">0</b></button><button class="secondary" id="accountBtn" onclick="logout()">Keluar</button></div></div></header>
+<section id="authGate" style="min-height:75vh;display:grid;place-items:center;padding:25px"><div class="panel" style="width:min(460px,100%);padding:25px"><div class="eyebrow">VALZI STORE ACCOUNT</div><h2 id="authTitle">Masuk ke VALZI STORE</h2><p class="muted" id="authSubtitle">Masuk untuk melanjutkan belanja.</p><div class="row" style="margin:15px 0"><button class="secondary" onclick="setAuthMode('login')">Login</button><button class="secondary" onclick="setAuthMode('register')">Daftar</button></div><form id="authForm" class="formgrid"><div class="field full hide" id="fullNameField"><label>Nama lengkap</label><input id="authName" autocomplete="name" placeholder="Nama lengkap"></div><div class="field full"><label>Email</label><input id="authEmail" type="email" required autocomplete="email" placeholder="nama@email.com"></div><div class="field full"><label>Password</label><input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="Minimal 6 karakter"></div><div class="field full hide" id="confirmPasswordField"><label>Konfirmasi password</label><input id="authConfirmPassword" type="password" minlength="6" placeholder="Ulangi password"></div><div class="field full"><button type="submit" id="authSubmit" style="width:100%">Login</button></div></form><p class="muted" id="authMessage" style="font-size:13px"></p><button class="secondary" style="width:100%;margin-top:8px" onclick="resetPassword()">Lupa password?</button><p class="muted" style="font-size:11px;margin-top:14px">Pendaftaran publik hanya membuat akun Member. Admin harus diberi role secara aman oleh pemilik project.</p></div></section><main class="wrap" id="appMain">
+<section id="storePage">
+<div class="hero"><div><div class="eyebrow">DIGITAL GOODS • INSTANT ACCESS</div><h1>Produk digital,<br><span style="color:var(--accent)">lebih praktis.</span></h1><p class="muted" id="heroDesc">Temukan produk digital pilihan. Pilih produk, lakukan pemesanan, dan akses produk setelah pembayaran terverifikasi.</p><button onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">Jelajahi produk</button></div><div class="hero-card"><span class="tag">TOKO DIGITAL</span><strong>24/7</strong><span class="muted">Etalase online selalu tersedia</span><hr style="border-color:var(--line);margin:18px 0"><div class="muted" id="heroCompany">Produk digital pilihan untuk kebutuhanmu.</div></div></div>
+<div class="section-head" id="catalog"><div><div class="eyebrow">KATALOG</div><h2>Produk pilihan</h2><div class="muted">Pilih produk yang kamu butuhkan.</div></div><span class="tag" id="productCount">0 PRODUK</span></div>
+<div class="grid" id="productGrid"></div>
+<section class="panel" style="margin-top:30px"><div class="eyebrow">TENTANG KAMI</div><h2 id="aboutName">VALZI STORE</h2><p class="muted" id="aboutDesc">Informasi perusahaan akan tampil di sini.</p><div class="row muted" id="companyDetails"></div></section>
+</section>
+<section id="adminPage" class="hide">
+<div class="section-head"><div><div class="eyebrow">CONTROL CENTER</div><h2>Dashboard toko</h2><div class="muted">Kelola katalog, pembayaran, dan identitas bisnis.</div></div><button class="secondary" onclick="showPage('store')">Lihat toko ↗</button></div>
+<div class="admin-layout"><aside class="side"><button class="active" data-tab="overview" onclick="tab('overview',this)">Ringkasan</button><button data-tab="products" onclick="tab('products',this)">Produk</button><button data-tab="payments" onclick="tab('payments',this)">Pembayaran</button><button data-tab="company" onclick="tab('company',this)">Info perusahaan</button></aside><div>
+<div id="overviewTab"><div class="stats"><div class="stat"><span class="muted">Jumlah produk</span><strong id="statProducts">0</strong></div><div class="stat"><span class="muted">Item keranjang</span><strong id="statCart">0</strong></div><div class="stat"><span class="muted">Metode pembayaran</span><strong id="statPay">0</strong></div></div><div class="panel"><h3>Mulai kelola toko</h3><p class="muted">Tambahkan produk, isi identitas bisnis, lalu hubungkan payment gateway agar transaksi bisa diproses secara otomatis.</p><div class="notice">Mode demo: data tersimpan di browser perangkat ini (localStorage). Website belum memproses pembayaran sungguhan.</div></div></div>
+<div id="productsTab" class="hide"><div class="panel"><h3 id="productFormTitle">Tambah produk</h3><form id="productForm" class="formgrid"><input type="hidden" id="editId"><div class="field"><label>Nama produk</label><input id="pName" required placeholder="Contoh: Template desain"></div><div class="field"><label>Kategori</label><input id="pCategory" placeholder="Template, ebook, preset..."></div><div class="field"><label>Harga (Rupiah)</label><input id="pPrice" type="number" min="0" required placeholder="25000"></div><div class="field"><label>Ikon produk (emoji)</label><input id="pIcon" value="📦" maxlength="4"></div><div class="field full"><label>Deskripsi</label><textarea id="pDesc" placeholder="Jelaskan isi dan manfaat produk"></textarea></div><div class="field full"><label>Link file/akses produk (belum diaktifkan)</label><input id="pLink" type="url" placeholder="Pengelolaan file akan disambungkan berikutnya" disabled></div><div class="field full row"><button type="submit">Simpan produk</button><button type="button" class="secondary" onclick="resetProductForm()">Bersihkan</button></div></form></div><div class="panel"><h3>Daftar produk</h3><div id="productTable"></div></div></div>
+<div id="paymentsTab" class="hide"><div class="panel"><h3>Pengaturan pembayaran</h3><p class="muted">Pilih metode yang ingin ditampilkan sebagai informasi checkout.</p><form id="paymentForm" class="formgrid"><div class="field full"><label>Metode pembayaran yang disediakan</label><div class="row"><label><input style="width:auto" type="checkbox" name="method" value="QRIS"> QRIS</label><label><input style="width:auto" type="checkbox" name="method" value="Transfer Bank"> Transfer bank</label><label><input style="width:auto" type="checkbox" name="method" value="E-wallet"> E-wallet</label></div></div><div class="field"><label>Nama penyedia/payment gateway</label><select id="gateway"><option value="Belum dihubungkan">Belum dihubungkan</option><option>Midtrans</option><option>Xendit</option><option>Tripay</option></select></div><div class="field"><label>Instruksi pembayaran</label><input id="payInstruction" placeholder="Pembayaran diverifikasi admin"></div><div class="field full"><div class="notice">Penting: pilihan metode di sini hanya konfigurasi tampilan. Pembayaran otomatis membutuhkan akun merchant, backend/server, API key rahasia, webhook, dan verifikasi transaksi. Jangan menaruh Secret Key di HTML/browser.</div></div><div class="field full"><button type="submit">Simpan pengaturan</button></div></form><p class="muted" id="paymentStatus"></p></div></div>
+<div id="companyTab" class="hide"><div class="panel"><h3>Informasi perusahaan</h3><form id="companyForm" class="formgrid"><div class="field"><label>Nama toko/perusahaan</label><input id="cName" required></div><div class="field"><label>Email bisnis</label><input id="cEmail" type="email" placeholder="halo@tokomu.com"></div><div class="field"><label>WhatsApp</label><input id="cWa" placeholder="628xxxxxxxxxx"></div><div class="field"><label>Website / domain</label><input id="cWeb" placeholder="https://tokomu.com"></div><div class="field full"><label>Deskripsi perusahaan</label><textarea id="cDesc"></textarea></div><div class="field full"><label>Alamat bisnis (opsional)</label><input id="cAddress"></div><div class="field full"><button type="submit">Simpan informasi</button></div></form></div></div>
+</div></div>
+</section>
+</main>
+<footer><div class="wrap row" style="justify-content:space-between"><span id="footerName">VALZI STORE</span><span>© <span id="year"></span> • Digital Store</span></div></footer>
+<button class="cartbar" onclick="openCart()">Keranjang (<span id="cartCount2">0</span>)</button>
+<div id="cartModal" class="hide" style="position:fixed;inset:0;background:#000b;z-index:10;padding:18px;display:grid;place-items:center"><div class="panel" style="width:min(520px,100%);max-height:85vh;overflow:auto"><div class="row" style="justify-content:space-between"><h2>Keranjang</h2><button class="secondary" onclick="closeCart()">Tutup</button></div><div id="cartItems"></div><div class="row" style="justify-content:space-between;margin-top:15px"><b>Total</b><strong id="cartTotal">Rp0</strong></div><div style="margin-top:15px"><button style="width:100%" onclick="checkout()">Lanjut checkout</button></div><p class="muted" style="font-size:12px">Checkout pada versi ini hanya simulasi, belum menerima pembayaran.</p></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://idarecwzbxbuysnecovd.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_8UgizypD20iipmz8PTpWYA_6-qnByby";
+let supabaseClient = null, currentUser = null, currentRole = "guest";
+const $=id=>document.getElementById(id), money=n=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number(n)||0);
+const defaults=[
+{id:'d1',name:'E-book Produktivitas',category:'E-book',price:25000,icon:'📘',desc:'Panduan digital untuk mengatur aktivitas dan pekerjaan.',link:''},
+{id:'d2',name:'Template Konten Sosial Media',category:'Template',price:35000,icon:'🎨',desc:'Template siap edit untuk kebutuhan konten digital.',link:''},
+{id:'d3',name:'Paket Preset Digital',category:'Preset',price:20000,icon:'✨',desc:'Paket file digital untuk kebutuhan kreatif.',link:''}
+];
+let products=[];
+let cart=JSON.parse(localStorage.getItem('vs_cart')||'[]');
+let company=JSON.parse(localStorage.getItem('vs_company')||'null')||{name:'VALZI STORE',email:'',wa:'',web:'',desc:'Toko produk digital untuk kebutuhan kreatif dan produktivitas.',address:''};
+let payments=JSON.parse(localStorage.getItem('vs_payments')||'null')||{methods:['QRIS','Transfer Bank','E-wallet'],gateway:'Belum dihubungkan',instruction:'Pembayaran diverifikasi admin'};
+function save(){localStorage.setItem('vs_cart',JSON.stringify(cart));localStorage.setItem('vs_company',JSON.stringify(company));localStorage.setItem('vs_payments',JSON.stringify(payments));}
+function showPage(p){if(!currentUser){showAuth();return}if(p==='admin'&&currentRole!=='admin'){alert('Akses khusus Admin.');return}$('storePage').classList.toggle('hide',p!=='store');$('adminPage').classList.toggle('hide',p!=='admin');if(p==='admin')renderAdmin();window.scrollTo(0,0)}
+function tab(t,b){['overview','products','payments','company'].forEach(x=>$(x+'Tab').classList.toggle('hide',x!==t));document.querySelectorAll('.side button').forEach(x=>x.classList.remove('active'));b.classList.add('active')}
+
+function mapProduct(row){return {id:row.id,name:row.name,category:row.category||'',price:Number(row.price)||0,icon:row.icon||'📦',desc:row.description||'',link:''}}
+async function loadProducts(){
+  if(!supabaseClient){products=[];renderStore();return}
+  const {data,error}=await supabaseClient.from('products').select('*').order('created_at',{ascending:false});
+  if(error){console.error(error);alert('Gagal memuat produk dari database: '+error.message);return}
+  products=(data||[]).map(mapProduct);
+  renderStore();
+  if(currentRole==='admin')renderAdmin();
+}
+
+function renderStore(){
+$('productGrid').innerHTML=products.length?products.map(p=>`<article class="product"><div class="product-art">${esc(p.icon||'📦')}</div><div class="product-body"><span class="tag">${esc(p.category||'Digital')}</span><h3 style="margin-top:10px">${esc(p.name)}</h3><p class="muted">${esc(p.desc||'Produk digital pilihan.')}</p><div class="price">${money(p.price)}</div><button onclick="addCart('${p.id}')">Tambah ke keranjang</button></div></article>`).join(''):'<div class="empty" style="grid-column:1/-1">Belum ada produk. Tambahkan produk melalui Dashboard Admin.</div>';
+$('productCount').textContent=products.length+' PRODUK';$('brandName').innerHTML=esc(company.name)+' <span>STORE</span>';$('aboutName').textContent=company.name;$('aboutDesc').textContent=company.desc;$('heroCompany').textContent=company.desc;$('footerName').textContent=company.name;
+$('companyDetails').innerHTML=[company.email?'Email: '+esc(company.email):'',company.wa?'WhatsApp: '+esc(company.wa):'',company.web?'Website: '+esc(company.web):'',company.address?esc(company.address):''].filter(Boolean).join('　•　');
+updateCart();
+}
+function renderAdmin(){ $('statProducts').textContent=products.length;$('statCart').textContent=cart.length;$('statPay').textContent=payments.methods.length;$('productTable').innerHTML=products.length?`<table class="table"><tr><th>Produk</th><th>Harga</th><th>Aksi</th></tr>${products.map(p=>`<tr><td>${esc(p.name)}<br><span class="muted">${esc(p.category||'')}</span></td><td>${money(p.price)}</td><td><button class="secondary" onclick="editProduct('${p.id}')">Edit</button> <button class="danger" onclick="deleteProduct('${p.id}')">Hapus</button></td></tr>`).join('')}</table>`:'<div class="empty">Belum ada produk.</div>';
+$('cName').value=company.name;$('cEmail').value=company.email;$('cWa').value=company.wa;$('cWeb').value=company.web;$('cDesc').value=company.desc;$('cAddress').value=company.address;
+document.querySelectorAll('input[name="method"]').forEach(x=>x.checked=payments.methods.includes(x.value));$('gateway').value=payments.gateway;$('payInstruction').value=payments.instruction;$('paymentStatus').textContent='Gateway: '+payments.gateway+' • Metode: '+payments.methods.join(', ');
+}
+function resetProductForm(){ $('productForm').reset();$('editId').value='';$('pIcon').value='📦';$('productFormTitle').textContent='Tambah produk'}
+$('productForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(currentRole!=='admin'){alert('Hanya admin yang dapat mengelola produk.');return}
+  const id=$('editId').value;
+  const payload={
+    name:$('pName').value.trim(),
+    category:$('pCategory').value.trim(),
+    price:Number($('pPrice').value),
+    icon:$('pIcon').value||'📦',
+    description:$('pDesc').value.trim(),
+    status:'published'
+  };
+  try{
+    const result=id
+      ? await supabaseClient.from('products').update(payload).eq('id',id)
+      : await supabaseClient.from('products').insert(payload);
+    if(result.error)throw result.error;
+    resetProductForm();
+    await loadProducts();
+    alert('Produk berhasil disimpan ke database Supabase.');
+  }catch(err){alert('Gagal menyimpan produk: '+err.message)}
+});
+function editProduct(id){let p=products.find(x=>x.id===id);if(!p)return;$('editId').value=p.id;$('pName').value=p.name;$('pCategory').value=p.category;$('pPrice').value=p.price;$('pIcon').value=p.icon;$('pDesc').value=p.desc;$('pLink').value=p.link;$('productFormTitle').textContent='Edit produk';window.scrollTo({top:0,behavior:'smooth'})}
+async function deleteProduct(id){
+  if(currentRole!=='admin'){alert('Hanya admin yang dapat menghapus produk.');return}
+  if(!confirm('Hapus produk ini dari database?'))return;
+  const {error}=await supabaseClient.from('products').delete().eq('id',id);
+  if(error){alert('Gagal menghapus produk: '+error.message);return}
+  await loadProducts();
+}
+$('companyForm').addEventListener('submit',e=>{e.preventDefault();company={name:$('cName').value.trim(),email:$('cEmail').value.trim(),wa:$('cWa').value.trim(),web:$('cWeb').value.trim(),desc:$('cDesc').value.trim(),address:$('cAddress').value.trim()};save();renderStore();alert('Informasi perusahaan disimpan di browser ini.')});
+$('paymentForm').addEventListener('submit',e=>{e.preventDefault();payments={methods:[...document.querySelectorAll('input[name="method"]:checked')].map(x=>x.value),gateway:$('gateway').value,instruction:$('payInstruction').value};save();renderAdmin();alert('Pengaturan tampilan pembayaran disimpan.')});
+function addCart(id){let p=products.find(x=>x.id===id);if(!p)return;let item=cart.find(x=>x.id===id);if(item)item.qty++;else cart.push({id,qty:1});save();updateCart()}
+function updateCart(){let n=cart.reduce((s,x)=>s+x.qty,0);$('cartCount').textContent=n;$('cartCount2').textContent=n;if($('statCart'))$('statCart').textContent=n}
+function openCart(){$('cartModal').classList.remove('hide');renderCart()}
+function closeCart(){$('cartModal').classList.add('hide')}
+function renderCart(){let rows=cart.map(c=>{let p=products.find(x=>x.id===c.id);return p?{...p,qty:c.qty}:null}).filter(Boolean);$('cartItems').innerHTML=rows.length?rows.map(p=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:12px 0"><div><b>${esc(p.name)}</b><div class="muted">${money(p.price)} × ${p.qty}</div></div><div class="row"><button class="secondary" onclick="qty('${p.id}',-1)">−</button><button class="secondary" onclick="qty('${p.id}',1)">+</button></div></div>`).join(''):'<div class="empty">Keranjang masih kosong.</div>';let total=rows.reduce((s,p)=>s+p.price*p.qty,0);$('cartTotal').textContent=money(total)}
+function qty(id,d){let x=cart.find(c=>c.id===id);if(x){x.qty+=d;if(x.qty<=0)cart=cart.filter(c=>c.id!==id)}save();renderCart();updateCart()}
+function checkout(){if(!cart.length){alert('Keranjang masih kosong.');return}alert('Ini masih checkout demo. Untuk transaksi sungguhan, hubungkan backend dan payment gateway (Midtrans/Xendit), lalu verifikasi pembayaran melalui webhook.');}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+let authMode="login";
+$('year').textContent=new Date().getFullYear();renderStore();renderAdmin();setAuthMode('login');initSupabaseAuth();
+function showAuth(message=""){$("authGate").classList.remove("hide");$("appMain").classList.add("hide");$("authMessage").textContent=message}
+function showApp(){$("authGate").classList.add("hide");$("appMain").classList.remove("hide");$("adminNav").classList.toggle("hide",currentRole!=="admin");$("accountBtn").textContent="Keluar";showPage("store")}
+function setAuthMode(mode){authMode=mode;$("authTitle").textContent=mode==="register"?"Buat akun VALZI STORE":"Masuk ke VALZI STORE";$("authSubtitle").textContent=mode==="register"?"Daftar sebagai Member baru.":"Masuk menggunakan akun yang sudah terdaftar.";$("fullNameField").classList.toggle("hide",mode!=="register");$("confirmPasswordField").classList.toggle("hide",mode!=="register");$("authName").required=mode==="register";$("authConfirmPassword").required=mode==="register";$("authSubmit").textContent=mode==="register"?"Daftar":"Login";$("authMessage").textContent=""}
+async function initSupabaseAuth(){if(!window.supabase){showAuth("Library Supabase gagal dimuat. Periksa koneksi internet.");return}if(SUPABASE_PUBLISHABLE_KEY==="ISI_PUBLISHABLE_KEY_DI_SINI"){showAuth("Konfigurasi belum lengkap: masukkan Publishable Key dari Supabase → API Keys.");return}supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);const {data:{session}}=await supabaseClient.auth.getSession();if(session)await acceptSession(session);else showAuth();supabaseClient.auth.onAuthStateChange(async(_event,session)=>{if(session)await acceptSession(session);else{currentUser=null;currentRole="guest";showAuth("Sesi berakhir. Silakan login kembali.")}})}
+async function acceptSession(session){
+  currentUser=session.user;
+  currentRole='member';
+  const {data:profile,error}=await supabaseClient.from('profiles').select('role').eq('id',session.user.id).single();
+  if(error){console.error(error);showAuth('Akun masuk, tetapi profil tidak dapat dibaca: '+error.message);return}
+  currentRole=profile?.role==='admin'?'admin':'member';
+  showApp();
+  await loadProducts();
+}
+$("authForm").addEventListener("submit",async e=>{e.preventDefault();if(!supabaseClient){$("authMessage").textContent="Supabase belum dikonfigurasi. Isi Publishable Key terlebih dahulu.";return}const email=$("authEmail").value.trim(),password=$("authPassword").value;$("authSubmit").disabled=true;try{if(authMode==="register"){const name=$("authName").value.trim();if(password!==$("authConfirmPassword").value)throw new Error("Konfirmasi password tidak sama.");if(!name)throw new Error("Nama lengkap wajib diisi.");const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{full_name:name}}});if(error)throw error;$("authMessage").textContent=data.session?"Akun berhasil dibuat.":"Pendaftaran berhasil. Periksa email untuk verifikasi sebelum login."}else{const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;if(data.session)await acceptSession(data.session)}}catch(err){$("authMessage").textContent=err.message||"Terjadi kesalahan."}finally{$("authSubmit").disabled=false}});
+async function logout(){if(supabaseClient&&currentUser)await supabaseClient.auth.signOut();currentUser=null;currentRole="guest";showAuth("Lu sudah keluar dari akun.")}
+async function resetPassword(){if(!supabaseClient){$("authMessage").textContent="Supabase belum dikonfigurasi.";return}const email=$("authEmail").value.trim();if(!email){$("authMessage").textContent="Masukkan email terlebih dahulu.";return}const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});$("authMessage").textContent=error?error.message:"Jika email terdaftar, tautan reset password akan dikirim."}</script>
+</body></html>
